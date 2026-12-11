@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}My progress{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Hi {{ g.user.name.split()[0] }}, here's your progress</h1><p class="muted">Attendance and marks for {{ prof.student.batch }}.</p></div></header>
+{% if low %}<div class="banner bad"><b>Attendance alert.</b> You're below {{ threshold }}% in {{ low|map(attribute='name')|join(', ') }}. Attend upcoming classes and speak to your mentor.</div>{% endif %}
+{% include "_profile.html" %}
+<section class="card"><h2>Recent classes</h2>
+  {% for r in recent %}<div class="log"><span>{{ r.att_date.strftime('%a, %d %b') }}</span><span>{{ r.subject }}</span><span class="badge {{ r.status }}">{{ r.status|capitalize }}</span></div>
+  {% else %}<p class="muted">Nothing recorded yet.</p>{% endfor %}
+</section>
+{% endblock %}

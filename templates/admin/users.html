@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Users</h1><p class="muted">Create faculty and student accounts, or switch accounts off.</p></div>
+  <div class="tabs">{% for v, l in [('', 'All'), ('admin', 'Admins'), ('faculty', 'Faculty'), ('student', 'Students')] %}<a href="{{ url_for('admin.users', role=v) }}" class="{{ 'on' if role == v }}">{{ l }}</a>{% endfor %}</div></header>
+<form class="card filters" method="post" id="newuser"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Role<select name="role" id="roleSel"><option value="faculty">Faculty</option><option value="student">Student</option><option value="admin">Admin</option></select></label>
+  <label>Full name<input name="name" required></label>
+  <label>Email<input type="email" name="email" required></label>
+  <label>Password<input type="password" name="password" autocomplete="new-password" required></label>
+  <label class="only-student">Roll number<input name="roll_no"></label>
+  <label class="only-student">Batch<select name="batch_id"><option value="">Choose batch</option>{% for b in batches %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select></label>
+  <button class="btn">Create account</button></form>
+<div class="card scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Details</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.name }}</td><td>{{ r.email }}</td><td>{{ r.role|capitalize }}</td><td>{% if r.roll_no %}{{ r.roll_no }} · {{ r.batch }}{% endif %}</td>
+<td><span class="badge {{ 'ok' if r.active else 'bad' }}">{{ 'Active' if r.active else 'Off' }}</span></td>
+<td class="r actions"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="btn ghost sm" formaction="{{ url_for('admin.user_toggle', uid=r.id) }}">{{ 'Deactivate' if r.active else 'Activate' }}</button>
+<button class="btn danger sm" formaction="{{ url_for('admin.user_delete', uid=r.id) }}" data-confirm="Remove {{ r.name }}? Accounts with attendance or marks are switched off instead of deleted.">Delete</button></form></td></tr>
+{% endfor %}</tbody></table></div>
+{% endblock %}

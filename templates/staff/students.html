@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Students</h1><p class="muted">Open a profile to see attendance, marks and a mentor summary.</p></div></header>
+<form class="card filters" method="get"><label>Search<input name="q" value="{{ q }}" placeholder="Name or roll number"></label><button class="btn">Search</button></form>
+<div class="card scroll"><table><thead><tr><th>Roll no</th><th>Name</th><th>Batch</th><th>Email</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.roll_no }}</td><td>{{ r.name }}</td><td>{{ r.batch }}</td><td>{{ r.email }}</td><td class="r"><a class="btn ghost sm" href="{{ url_for('staff.student_detail', sid=r.id) }}">View profile</a></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No students match that search.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

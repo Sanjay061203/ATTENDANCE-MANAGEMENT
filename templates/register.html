@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block auth %}
+<div class="auth-card solo">
+  <h2>Create your student account</h2>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name<input name="name" value="{{ request.form.name }}" required></label>
+    <label>Email<input type="email" name="email" value="{{ request.form.email }}" required></label>
+    <label>Roll number<input name="roll_no" value="{{ request.form.roll_no }}" required><small class="muted">Use the roll number and email your admin approved. Your batch is set from that list.</small></label>
+    <label>Password<input type="password" name="password" autocomplete="new-password" required><small class="muted">8+ characters with letters and a number.</small></label>
+    <button class="btn block">Create account</button>
+  </form>
+  <p class="muted">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+</div>
+{% endblock %}

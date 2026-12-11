@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Good {{ greeting }}, {{ g.user.name.split()[0] }}</h1><p class="muted">Attendance and marks across your classes.</p></div><a class="btn" href="{{ url_for('staff.attendance') }}">Mark attendance</a></header>
+<section class="grid g4">
+  <div class="card stat"><span>Students</span><b>{{ data.students }}</b></div>
+  <div class="card stat"><span>Subjects</span><b>{{ data.subjects }}</b></div>
+  <div class="card stat"><span>Attendance today</span><b>{{ (data.today|string + '%') if data.today is not none else '–' }}</b></div>
+  <a class="card stat {{ 'alert' if alert_count }}" href="{{ url_for('staff.alerts') }}"><span>Subject alerts</span><b>{{ alert_count }}</b><small>{{ alert_students }} student{{ '' if alert_students == 1 else 's' }} below {{ threshold }}%</small></a>
+</section>
+<section class="grid g2">
+  <div class="card"><h2>Attendance by subject and batch</h2><div class="chart"><canvas id="c1"></canvas></div></div>
+  <div class="card"><h2>Monthly trend</h2><div class="chart"><canvas id="c2"></canvas></div></div>
+</section>
+<section class="grid g2">
+  <div class="card"><h2>Average marks by subject and batch</h2><div class="chart"><canvas id="c3"></canvas></div></div>
+  <div class="card"><h2>Subject alerts</h2>
+    {% for r in alerts %}<a class="log" href="{{ url_for('staff.student_detail', sid=r.student_id) }}"><span><b>{{ r.name }}</b><small class="muted block">{{ r.code }} · {{ r.batch }}</small></span><span class="badge {{ r.pct|tone }}">{{ r.pct }}%</span></a>
+    {% else %}<p class="muted">Everyone is on track.</p>{% endfor %}
+    {% if alert_count > 5 %}<a href="{{ url_for('staff.alerts') }}">See all {{ alert_count }} subject alerts</a>{% endif %}</div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+<script>
+const D = {{ data|tojson }}, TH = {{ threshold }};
+const att = p => p < TH ? '#d9544d' : p < TH + 10 ? '#e0a030' : '#2e9e6b';
+const mk = p => p < 40 ? '#d9544d' : p < 60 ? '#e0a030' : '#2e9e6b';
+Chart.defaults.font.family = '"Hanken Grotesk", sans-serif';
+const opts = {maintainAspectRatio: false, plugins: {legend: {display: false}}, scales: {y: {min: 0, max: 100, ticks: {callback: v => v + '%'}}}};
+const bars = (id, rows, color) => new Chart(document.getElementById(id), {type: 'bar', data: {labels: rows.map(r => r.label), datasets: [{data: rows.map(r => r.pct), backgroundColor: rows.map(r => color(r.pct)), borderRadius: 8}]}, options: opts});
+bars('c1', D.per_subject, att); bars('c3', D.marks, mk);
+new Chart(document.getElementById('c2'), {type: 'line', data: {labels: D.trend.map(r => r.label), datasets: [{data: D.trend.map(r => r.pct), borderColor: '#12372f', backgroundColor: 'rgba(242,193,78,.25)', fill: true, tension: .35, pointRadius: 4}]}, options: opts});
+</script>
+{% endblock %}

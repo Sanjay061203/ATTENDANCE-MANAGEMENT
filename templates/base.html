@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{% endblock %} · Roll Call</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% macro nav(ep, label) %}<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep }}">{{ label }}</a>{% endmacro %}
+{% macro flashes() %}{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="flash {{ cat }}" role="status">{{ m }}</div>{% endfor %}{% endwith %}{% endmacro %}
+{% if g.user %}
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="{{ url_for('index') }}"><span class="mark"></span>Roll Call</a>
+    <nav>
+      {% if g.user.role == 'student' %}
+        {{ nav('student.dashboard', 'My progress') }}
+      {% else %}
+        {{ nav('staff.dashboard', 'Dashboard') }}
+        {{ nav('staff.attendance', 'Attendance') }}
+        {{ nav('staff.marks', 'Marks') }}
+        {{ nav('staff.students', 'Students') }}
+        {{ nav('staff.alerts', 'Subject alerts') }}
+        {{ nav('staff.reports', 'Monthly reports') }}
+      {% endif %}
+      {% if g.user.role == 'admin' %}
+        <p class="nav-h">Administration</p>
+        {{ nav('admin.users', 'Users') }}
+        {{ nav('admin.batches', 'Batches') }}
+        {{ nav('admin.roster', 'Approved roll numbers') }}
+        {{ nav('admin.subjects', 'Subjects') }}
+      {% endif %}
+    </nav>
+    <form method="post" action="{{ url_for('auth.logout') }}" class="me">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div><b>{{ g.user.name }}</b><small>{{ g.user.role|capitalize }}</small></div>
+      <button class="link">Sign out</button>
+    </form>
+  </aside>
+  <main class="main">{{ flashes() }}{% block content %}{% endblock %}</main>
+</div>
+{% else %}
+<main class="auth">{{ flashes() }}{% block auth %}{% endblock %}</main>
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

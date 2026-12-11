@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Low attendance{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Subject alerts</h1><p class="muted">{{ rows|length }} alert{{ '' if rows|length == 1 else 's' }} across {{ students }} student{{ '' if students == 1 else 's' }} below {{ threshold }}% in a subject, lowest first. A student with two weak subjects appears twice.</p></div>
+  {% if rows %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" {{ '' if mail_ready else 'title="Add SMTP settings to .env first"' }}>Email these students</button><small class="muted block">Each student is emailed once per subject per day.</small></form>{% endif %}</header>
+<div class="card scroll"><table><thead><tr><th>Roll no</th><th>Student</th><th>Subject</th><th class="r">Attended / held</th><th class="r">Pending</th><th class="r">Attendance</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.roll_no }}</td><td>{{ r.name }}<small class="muted block">{{ r.batch }}</small></td><td>{{ r.code }} · {{ r.subject }}</td><td class="r">{{ r.attended }} / {{ r.held }}</td><td class="r">{{ r.pending or '–' }}</td><td class="r"><span class="badge {{ r.pct|tone }}">{{ r.pct }}%</span></td><td class="r"><a class="btn ghost sm" href="{{ url_for('staff.student_detail', sid=r.student_id) }}">View</a></td></tr>
+{% else %}<tr><td colspan="7" class="muted">Everyone is at or above {{ threshold }}%. Nothing needs attention.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

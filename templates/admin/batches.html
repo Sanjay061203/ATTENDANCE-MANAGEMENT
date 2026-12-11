@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Batches{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Batches</h1><p class="muted">Groups of students who attend the same subjects.</p></div></header>
+<form class="card filters" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>New batch name<input name="name" required maxlength="80" placeholder="e.g. CSE-AIDS C"></label><label>Year<input type="number" name="year" min="2000" max="2100"></label><button class="btn">Add batch</button></form>
+<div class="card scroll"><table><thead><tr><th>Name</th><th>Year</th><th class="r">Students</th><th class="r">Subjects</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr>
+<td><input form="b{{ r.id }}" name="name" value="{{ r.name }}" maxlength="80" aria-label="Batch name"></td>
+<td><input form="b{{ r.id }}" type="number" name="year" value="{{ r.year or '' }}" class="narrow" aria-label="Year"></td>
+<td class="r">{{ r.students }}</td><td class="r">{{ r.subjects }}</td>
+<td class="r actions"><form id="b{{ r.id }}" method="post" action="{{ url_for('admin.batch_edit', bid=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="btn ghost sm">Save</button>
+<button class="btn danger sm" formaction="{{ url_for('admin.batch_delete', bid=r.id) }}" data-confirm="Delete {{ r.name }}?">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No batches yet. Add one above.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

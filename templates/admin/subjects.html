@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Subjects{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Subjects</h1><p class="muted">Each subject belongs to a batch and is taught by one active faculty member. Subjects with attendance or marks are archived, never deleted.</p></div></header>
+<form class="card filters" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Code<input name="code" required maxlength="20" placeholder="PY101"></label>
+  <label>Name<input name="name" required maxlength="100" placeholder="Python Programming"></label>
+  <label>Batch<select name="batch_id" required><option value="">Choose batch</option>{% for b in batches %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select></label>
+  <label>Faculty<select name="faculty_id"><option value="">Unassigned</option>{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></label>
+  <button class="btn">Add subject</button></form>
+<div class="card scroll"><table><thead><tr><th>Code</th><th>Subject</th><th>Batch</th><th>Faculty</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.code }}{% if r.archived %} <span class="badge">Archived</span>{% endif %}</td><td>{{ r.name }}</td><td>{{ r.batch }}</td>
+<td><select form="s{{ r.id }}" name="faculty_id" aria-label="Faculty"><option value="">Unassigned</option>{% for f in faculty %}<option value="{{ f.id }}" {{ 'selected' if r.faculty_id == f.id }}>{{ f.name }}</option>{% endfor %}</select></td>
+<td class="r actions"><form id="s{{ r.id }}" method="post" action="{{ url_for('admin.subject_assign', sid=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="btn ghost sm">Save</button>
+{% if r.archived %}<button class="btn ghost sm" formaction="{{ url_for('admin.subject_restore', sid=r.id) }}">Restore</button>{% else %}<button class="btn danger sm" formaction="{{ url_for('admin.subject_delete', sid=r.id) }}" data-confirm="Remove {{ r.code }}? It is deleted if empty, or archived (history kept) if it has attendance or marks.">Remove</button>{% endif %}</form></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No subjects yet. Add one above.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

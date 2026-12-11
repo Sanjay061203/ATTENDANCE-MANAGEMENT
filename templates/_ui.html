@@ -1,0 +1,5 @@
+{% macro ring(p, size=120, marks=False) %}
+{% set v = p if p is not none else 0 %}
+<div class="ring {{ p|mtone if marks else p|tone }}" style="--p:{{ v }};--s:{{ size }}px"><span>{{ '%.0f'|format(v) if p is not none else '–' }}{% if p is not none %}<small>%</small>{% endif %}</span></div>
+{% endmacro %}
+{% macro bar(p) %}<div class="bar"><i class="{{ p|tone }}" style="width:{{ p or 0 }}%"></i></div>{% endmacro %}

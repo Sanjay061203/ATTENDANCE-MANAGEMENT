@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Daily attendance</h1><p class="muted">Pick a subject and date, then mark each student.</p></div></header>
+<form class="card filters" method="get">
+  <label>Subject<select name="subject_id" required><option value="">Choose subject</option>{% for s in subjects %}<option value="{{ s.id }}" {{ 'selected' if subject and subject.id == s.id }}>{{ s.code }} · {{ s.name }} ({{ s.batch }})</option>{% endfor %}</select></label>
+  <label>Date<input type="date" name="date" value="{{ day.isoformat() }}" max="{{ today }}"></label>
+  <button class="btn">Load class</button>
+</form>
+{% if not subjects %}<div class="empty">No subjects are assigned to you yet. Ask an admin to assign one.</div>
+{% elif subject %}
+<form method="post" class="card register" id="register" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="subject_id" value="{{ subject.id }}"><input type="hidden" name="date" value="{{ day.isoformat() }}">
+  <div class="reg-head">
+    <div><h2>{{ subject.name }} <span class="chip">{{ subject.batch }}</span></h2><p class="muted">{{ day.strftime('%A, %d %B %Y') }}{% if held %} · register already saved, you are editing it{% elif held is not none %} · new register, everyone starts Unmarked{% endif %}</p></div>
+    <div class="tally"><span><b id="cPresent">0</b> present</span><span><b id="cLate">0</b> late</span><span><b id="cAbsent">0</b> absent</span><span class="unm"><b id="cUnmarked">0</b> unmarked</span></div>
+    <div class="row"><button type="button" class="btn ghost sm" data-all="present">Mark all present</button><button type="button" class="btn ghost sm" data-all="absent">Mark all absent</button><button type="button" class="btn ghost sm" data-all="unmarked">Clear all</button></div>
+  </div>
+  {% for r in roster %}
+  <div class="reg-row"><div class="who"><span class="roll">{{ r.roll_no }}</span><span>{{ r.name }}</span></div>
+    <div class="seg">{% for val, lab in [('present','Present'),('late','Late'),('absent','Absent'),('unmarked','Unmarked')] %}
+      <input type="radio" id="{{ val[0] }}{{ r.id }}" name="status_{{ r.id }}" value="{{ val }}" {{ 'checked' if (r.status or 'unmarked') == val }}><label class="{{ val }}" for="{{ val[0] }}{{ r.id }}">{{ lab }}</label>{% endfor %}</div></div>
+  {% else %}<p class="muted">No active students in this batch.</p>{% endfor %}
+  {% if roster %}<div class="savebar"><span class="unm-note" id="unmNote" aria-live="polite"></span><button class="btn">Save attendance</button></div>{% endif %}
+</form>
+{% endif %}
+{% endblock %}

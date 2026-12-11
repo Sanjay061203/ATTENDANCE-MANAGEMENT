@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Monthly reports{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Monthly report</h1><p class="muted">Classes held and attendance per student for one month. Late counts as attended; pending means the class was held but the student was never marked.</p></div>
+  <a class="btn ghost" href="{{ url_for('staff.reports', month=month, subject_id=subject.id if subject else None, format='csv') }}">Download CSV</a></header>
+<form class="card filters" method="get">
+  <label>Month<input type="month" name="month" value="{{ month }}"></label>
+  <label>Subject<select name="subject_id"><option value="">All my subjects</option>{% for s in subjects %}<option value="{{ s.id }}" {{ 'selected' if subject and subject.id == s.id }}>{{ s.code }} · {{ s.name }} ({{ s.batch }})</option>{% endfor %}</select></label>
+  <button class="btn">Show report</button>
+</form>
+<div class="card scroll"><table><thead><tr><th>Roll no</th><th>Student</th><th>Subject</th><th class="r">Classes held</th><th class="r">Present</th><th class="r">Late</th><th class="r">Absent</th><th class="r">Pending</th><th class="r">Attendance</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.roll_no }}</td><td>{{ r.name }}</td><td>{{ r.code }}</td><td class="r">{{ r.held }}</td><td class="r">{{ r.present }}</td><td class="r">{{ r.late }}</td><td class="r">{{ r.absent }}</td><td class="r">{{ r.pending or '–' }}</td><td class="r"><span class="badge {{ r.pct|tone }}">{{ r.pct }}%</span></td></tr>
+{% else %}<tr><td colspan="9" class="muted">No classes were held in this month.</td></tr>{% endfor %}</tbody>
+{% if rows %}<tfoot><tr><th colspan="3">Total ({{ rows|length }} student-subject rows)</th><th class="r">{{ totals.held }}</th><th class="r">{{ totals.present }}</th><th class="r">{{ totals.late }}</th><th class="r">{{ totals.absent }}</th><th class="r">{{ totals.pending }}</th><th class="r">{{ totals.pct }}%</th></tr></tfoot>{% endif %}</table></div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% from "_ui.html" import ring, bar %}
+<section class="grid g3">
+  <div class="card center"><h3>Overall attendance</h3>{{ ring(prof.overall, 150) }}
+    <p class="muted">{% if prof.overall is none %}No classes held yet{% elif prof.overall < threshold %}Below the {{ threshold }}% minimum{% else %}Meets the {{ threshold }}% minimum{% endif %}</p>
+    {% if prof.pending %}<p class="pending-note">{{ prof.pending }} class entr{{ 'y' if prof.pending == 1 else 'ies' }} not yet marked</p>{% endif %}</div>
+  <div class="card center"><h3>Average marks</h3>{{ ring(prof.avg_marks, 150, true) }}
+    <p class="muted">across {{ prof.marks_entered }} scored assessment{{ '' if prof.marks_entered == 1 else 's' }}</p></div>
+  <div class="card"><h3>Student</h3>
+    <dl><dt>Name</dt><dd>{{ prof.student.name }}</dd><dt>Roll number</dt><dd>{{ prof.student.roll_no }}</dd><dt>Batch</dt><dd>{{ prof.student.batch }}</dd><dt>Email</dt><dd>{{ prof.student.email }}</dd></dl></div>
+</section>
+<section class="card"><h2>Attendance by subject</h2>
+  {% for s in prof.subjects %}
+  <div class="subj"><div class="sname"><b>{{ s.name }}</b><small class="muted">{{ s.code }}{% if s.archived %} · archived{% endif %}</small></div>
+    <div class="grow">{{ bar(s.pct) }}</div>
+    <div class="num {{ s.pct|tone }}">{{ (s.pct|string + '%') if s.pct is not none else '–' }}<small>{{ s.attended }}/{{ s.held }} classes{% if s.pending %} · {{ s.pending }} pending{% endif %}</small></div></div>
+  {% else %}<p class="muted">{% if restricted %}You aren't assigned to any subject for this student's batch.{% else %}No subjects are set up for this batch yet.{% endif %}</p>{% endfor %}
+</section>
+<section class="card"><h2>Marks</h2>
+  {% if prof.marks %}<div class="scroll"><table><thead><tr><th>Subject</th><th>Assessment</th><th class="r">Marks</th><th class="r">Score</th></tr></thead><tbody>
+  {% for m in prof.marks %}<tr><td>{{ m.subject }}</td><td>{{ m.exam_name }}</td><td class="r">{% if m.entered %}{{ '%g'|format(m.marks_obtained) }}{% else %}–{% endif %} / {{ '%g'|format(m.max_marks) }}</td><td class="r">{% if m.entered %}<span class="badge {{ m.pct|mtone }}">{{ m.pct }}%</span>{% else %}<span class="badge">Not entered</span>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="muted">No marks have been entered yet.</p>{% endif %}
+</section>

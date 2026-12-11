@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Marks{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Marks</h1><p class="muted">Choose an assessment, or type a new name and its maximum to create one. A blank box means no mark recorded; 0 is a real score.</p></div></header>
+<form class="card filters" method="get">
+  <label>Subject<select name="subject_id" required><option value="">Choose subject</option>{% for s in subjects %}<option value="{{ s.id }}" {{ 'selected' if subject and subject.id == s.id }}>{{ s.code }} · {{ s.name }} ({{ s.batch }})</option>{% endfor %}</select></label>
+  <label>Assessment<input name="exam" list="exams" value="{{ exam }}" placeholder="e.g. Unit Test 1" maxlength="60"><datalist id="exams">{% for e in exams %}<option value="{{ e }}">{% endfor %}</datalist></label>
+  <label>Out of (new assessments)<input type="number" name="max_marks" value="{{ '%g'|format(max_marks) }}" min="0.01" step="any"></label>
+  <button class="btn">Load</button>
+</form>
+{% if subject and exam and roster %}
+<form method="post" class="card" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="subject_id" value="{{ subject.id }}">
+  <input type="hidden" name="exam" value="{{ exam }}"><input type="hidden" name="max_marks" value="{{ '%g'|format(max_marks) }}">
+  <h2>{{ exam }} <span class="chip">out of {{ '%g'|format(max_marks) }}</span>{% if is_new %} <span class="chip">new, created when you save</span>{% endif %}</h2>
+  <div class="scroll"><table><thead><tr><th>Roll no</th><th>Name</th><th class="r">Marks</th></tr></thead><tbody>
+  {% for r in roster %}<tr><td>{{ r.roll_no }}</td><td>{{ r.name }}</td><td class="r"><input class="mark-in" type="number" name="mark_{{ r.id }}" min="0" max="{{ max_marks }}" step="any" aria-label="Marks for {{ r.roll_no }}" value="{{ '%g'|format(r.marks_obtained) if r.marks_obtained is not none }}"></td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="savebar" style="position:static;background:none;padding-top:14px"><button class="btn">Save marks</button></div>
+</form>
+{% if not is_new %}
+<form method="post" action="{{ url_for('staff.marks_maximum') }}" class="card filters">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="subject_id" value="{{ subject.id }}"><input type="hidden" name="exam" value="{{ exam }}">
+  <label>Correct the maximum for {{ exam }}<input type="number" name="new_max" min="0.01" step="any" value="{{ '%g'|format(max_marks) }}"></label>
+  <button class="btn ghost">Change maximum</button>
+</form>{% endif %}
+{% elif subject and exam %}<div class="empty">No active students in this batch.</div>
+{% elif subject %}<div class="empty">Enter an assessment name above to start entering marks.</div>{% endif %}
+{% endblock %}

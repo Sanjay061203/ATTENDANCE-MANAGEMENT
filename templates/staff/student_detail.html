@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ prof.student.name }}{% endblock %}
+{% block content %}
+<header class="page"><div><a class="muted" href="{{ url_for('staff.students') }}">Students</a><h1>{{ prof.student.name }}</h1></div>
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Summarize for mentor review</button></form></header>
+{% if summary %}<div class="card summary"><h2>Mentor summary</h2><p>{{ summary[0] }}</p><small class="muted">{{ summary[1] }}. Review before sharing.</small></div>{% endif %}
+{% if restricted %}<p class="muted scope-note">Showing only the subjects you teach. Other subjects for this student are not visible to you.</p>{% endif %}
+{% include "_profile.html" %}
+{% endblock %}

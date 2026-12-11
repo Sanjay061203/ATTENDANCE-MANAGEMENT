@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Approved roll numbers{% endblock %}
+{% block content %}
+<header class="page"><div><h1>Approved roll numbers</h1><p class="muted">Students can only create their own account with a roll number and email listed here, and are placed in the batch you choose. Anyone not listed must be added by an admin on the Users page.</p></div></header>
+<form class="card" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="filters"><label>Batch<select name="batch_id" required><option value="">Choose batch</option>{% for b in batches %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}</select></label></div>
+  <label style="margin-top:14px">One student per line: roll number, email<textarea name="entries" rows="5" placeholder="26CS101, asha@college.edu&#10;26CS102, ravi@college.edu" required></textarea></label>
+  <button class="btn">Approve these students</button></form>
+<div class="card scroll"><table><thead><tr><th>Roll no</th><th>Email</th><th>Batch</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.roll_no }}</td><td>{{ r.email }}</td><td>{{ r.batch }}</td><td><span class="badge {{ 'ok' if r.claimed_user_id else '' }}">{{ 'Registered' if r.claimed_user_id else 'Waiting' }}</span></td>
+<td class="r actions">{% if not r.claimed_user_id %}<form method="post" action="{{ url_for('admin.roster_delete', rid=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger sm" data-confirm="Remove {{ r.roll_no }} from the approved list?">Remove</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No roll numbers approved yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
